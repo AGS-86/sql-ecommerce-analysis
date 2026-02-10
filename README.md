@@ -1,6 +1,8 @@
 # sql-ecommerce-analysis
 
-Analisi di business su database pubblico OLIST (E-commerce marketplace) disponibile su Kaggle
+Analisi di business su database pubblico OLIST (E-commerce marketplace) con l’obiettivo di esplorare trend di vendita e relazione tra performance logistica ed esperienza cliente.
+
+Il database è disponibile su Kaggle
 <https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce?resource=download&select=olist_order_reviews_dataset.csv>
 
 * Il progetto viene sviluppato con approccio SQL-first utilizzando PostgreSQL come database.
@@ -16,6 +18,8 @@ sql-ecommerce-analysis/
 │   ├── schema.sql			# database schema
 │	├── ERD.md				# entity relationship diagram
 │	└── analysis/
+│       ├──README.md        # descrizione delle analisi e delle assunzioni
+│       └──data_quality.sql
 │
 ├── .gitignore
 ├── LICENSE
@@ -32,3 +36,22 @@ Sono stati appositamente mantenuti gli stessi nomi di colonne per permettere un 
 Per evitare problemi di codifica nei testi, i file csv sono stati importati con l'encoding LATIN1.
 
 ## SQL analytics
+
+### Data Quality step
+
+Prima di effettuare analisi sui KPI viene analizzato il database sotto il profilo qualitativo.
+
+* Verifica della numerosità dei record nelle tabelle di fatto
+
+* Analisi della distribuzione degli ordini per stato
+
+* Controllo della coerenza logica delle date utilizzate nelle analisi di spedizione
+
+* Validazione dei valori numerici utilizzati nelle analisi quantitative
+
+* Verifica di unicità delle chiavi e cardinalità delle relazioni
+
+* Analisi preliminare delle metriche derivate per individuare eventuali outlier
+
+Questo approccio consente di sviluppare KPI coerenti, riproducibili e basati su assunzioni esplicitamente verificate.
+
