@@ -98,13 +98,15 @@ In questa fase **non vengono applicate esclusioni definitive**: le regole di qua
 
 ---
 
-## Prossimi step
 
-Nei prossimi step del progetto:
+## Evidenze emerse dalla fase di data quality
 
-- verrà introdotto un **loss report** per misurare l’impatto delle regole di qualità sugli ordini analizzati
-- le regole di validità verranno riutilizzate nelle KPI analysis tramite viste o flag dedicati
-- le query analitiche verranno progressivamente rifattorizzate su un layer “curated”
+L’analisi preliminare ha evidenziato alcuni aspetti rilevanti:
 
----
+- Tra i diversi stati dell’ordine, gli ordini con stato `delivered rappresentano oltre il 97% delle osservazioni, giustificando la scelta di focalizzare l’analisi su tale sottoinsieme.
+- Una quota trascurabile di ordini con stato `delivered` presenta `order_delivered_customer_date` NULL.
+- Sono presenti diversi casi in cui la data di consegna risulta precedente alla data di approvazione.
+- Le distribuzioni di `delivery_time` mostrano code lunghe, con valori estremamente elevati rispetto alla mediana.
+- È presente una quota limitata di ordini con order_estimated_delivery_date NULL, variabile necessaria per il calcolo del ritardo di consegna.
 
+Queste evidenze hanno motivato la costruzione di un **funnel sequenziale**, volto a quantificare l’impatto di ciascuna regola di esclusione.

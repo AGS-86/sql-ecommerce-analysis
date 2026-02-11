@@ -53,5 +53,7 @@ Prima di effettuare analisi sui KPI viene analizzato il database sotto il profil
 
 * Analisi preliminare delle metriche derivate per individuare eventuali outlier
 
+Inoltre, per l’analisi logistica, è stato introdotto un loss report strutturato come funnel sequenziale, volto a quantificare l’impatto di ciascuna regola di qualità applicata al dataset.
+
 Questo approccio consente di sviluppare KPI coerenti, riproducibili e basati su assunzioni esplicitamente verificate.
 

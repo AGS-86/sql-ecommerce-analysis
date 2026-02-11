@@ -1,5 +1,5 @@
 -- ============================================
--- Data quality checks
+-- DATA QUALITY – GENERAL CHECKS
 -- ============================================
 
 -- 1) conteggio tabelle dei fatti
@@ -201,5 +201,96 @@ GROUP BY v.date_metrics
 ORDER BY v.date_metrics DESC;
 
 
+-- ============================================
+-- DATA QUALITY – DELIVERY KPI CHECKS
+-- ============================================
 
+-- ==========================================================
+-- LOSS REPORT – DELIVERY KPI
+-- ==========================================================
+-- Obiettivo:
+-- Misurare l'impatto delle regole di data quality sugli ordini
+-- utilizzati nell'analisi logistica (delivery_delay).
+--
+-- Le regole sono applicate in modo sequenziale (funnel).
+-- ==========================================================
+
+WITH base AS (
+    -- STEP 0: popolazione iniziale
+    SELECT
+        order_id,
+        order_status,
+        order_approved_at,
+        order_delivered_customer_date,
+        order_estimated_delivery_date,
+        (order_delivered_customer_date - order_approved_at) AS delivery_time
+    FROM orders
+),
+
+step_1 AS (
+    -- STEP 1: solo ordini delivered
+    SELECT *
+    FROM base
+    WHERE order_status = 'delivered'
+),
+
+step_2 AS (
+    -- STEP 2: date di consegna presenti
+    SELECT *
+    FROM step_1
+    WHERE order_delivered_customer_date IS NOT NULL
+),
+
+step_3 AS (
+    -- STEP 3: coerenza temporale (no date negative)
+    SELECT *
+    FROM step_2
+    WHERE order_delivered_customer_date > order_approved_at
+),
+
+step_4 AS (
+    -- STEP 4: data stimata disponibile
+    SELECT *
+    FROM step_3
+    WHERE order_estimated_delivery_date IS NOT NULL
+),
+
+thresholds AS (
+    -- STEP 5: soglie outlier su delivery_time
+    SELECT
+        PERCENTILE_CONT(0.10) WITHIN GROUP (ORDER BY delivery_time) AS p10,
+        PERCENTILE_CONT(0.90) WITHIN GROUP (ORDER BY delivery_time) AS p90
+    FROM step_4
+),
+
+step_5 AS (
+    -- STEP 5: rimozione outlier
+    SELECT s.*
+    FROM step_4 s
+    CROSS JOIN thresholds t
+    WHERE s.delivery_time BETWEEN t.p10 AND t.p90
+)
+
+-- ==========================================================
+-- FUNNEL SUMMARY
+-- ==========================================================
+SELECT
+    step_name,
+    n_orders,
+    ROUND(100.0 * n_orders / LAG(n_orders) OVER (ORDER BY step_order), 2) AS pct_vs_prev_step,
+    ROUND(100.0 * n_orders / FIRST_VALUE(n_orders) OVER (ORDER BY step_order), 2) AS pct_vs_start
+FROM (
+    SELECT 0 AS step_order, '0 - all orders'                   AS step_name, COUNT(*) AS n_orders FROM base
+    UNION ALL
+    SELECT 1, '1 - delivered orders',            COUNT(*) FROM step_1
+    UNION ALL
+    SELECT 2, '2 - delivered with delivery date',COUNT(*) FROM step_2
+    UNION ALL
+    SELECT 3, '3 - valid delivery dates',        COUNT(*) FROM step_3
+    UNION ALL
+    SELECT 4, '4 - with estimated date',         COUNT(*) FROM step_4
+    UNION ALL
+    SELECT 5, '5 - after outlier removal',       COUNT(*) FROM step_5
+) t
+ORDER BY step_order;
 
