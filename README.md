@@ -15,11 +15,12 @@ Il database è disponibile su Kaggle
 ```text
 sql-ecommerce-analysis/
 ├── sql/
-│   ├── schema.sql			# database schema
-│	├── ERD.md				# entity relationship diagram
+│   ├── schema.sql			    # database schema
+│	├── ERD.md				    # entity relationship diagram
 │	└── analysis/
-│       ├──README.md        # descrizione delle analisi e delle assunzioni
-│       └──data_quality.sql
+│       ├── README.md           # descrizione delle analisi e delle assunzioni
+│       ├── data_quality.sql    
+│       └── views.sql           #creazione di view curate con flag di controllo e view ready per kpi
 │
 ├── .gitignore
 ├── LICENSE
@@ -56,4 +57,12 @@ Prima di effettuare analisi sui KPI viene analizzato il database sotto il profil
 Inoltre, per l’analisi logistica, è stato introdotto un loss report strutturato come funnel sequenziale, volto a quantificare l’impatto di ciascuna regola di qualità applicata al dataset.
 
 Questo approccio consente di sviluppare KPI coerenti, riproducibili e basati su assunzioni esplicitamente verificate.
+
+### Creazione dello schema analytics e delle view
+
+E' stato creato uno schema dedicato `analytics` nel database per facilitare l'assegnazione di permessi e definire in maniera più pulita l'utilizzo del database
+
+Sono state create le view curate arrichite dei flag di controllo come evidenziati nel funnel di data_quality.
+
+Sono state create due view ottimizzate per i kpi realativamente alle tabelle di `orders` e `reviews`
 

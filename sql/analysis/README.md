@@ -98,7 +98,6 @@ In questa fase **non vengono applicate esclusioni definitive**: le regole di qua
 
 ---
 
-
 ## Evidenze emerse dalla fase di data quality
 
 L’analisi preliminare ha evidenziato alcuni aspetti rilevanti:
@@ -110,3 +109,99 @@ L’analisi preliminare ha evidenziato alcuni aspetti rilevanti:
 - È presente una quota limitata di ordini con order_estimated_delivery_date NULL, variabile necessaria per il calcolo del ritardo di consegna.
 
 Queste evidenze hanno motivato la costruzione di un **funnel sequenziale**, volto a quantificare l’impatto di ciascuna regola di esclusione.
+
+---
+
+# SQL Analysis – KPI & Semantic Layer
+
+Questa sezione contiene le analisi SQL sviluppate sul dataset OLIST e la definizione del layer semantico utilizzato per il calcolo dei KPI.
+
+L’obiettivo è separare in modo chiaro:
+
+- dati originali (raw tables)
+- controlli di qualità
+- layer semantico (view curate)
+- view ottimizzate per i KPI
+
+---
+
+## Struttura logica
+
+L’architettura del progetto segue il seguente schema:
+
+RAW TABLES → DATA QUALITY → CURATED VIEWS → KPI VIEWS
+
+### 1. Data Quality
+
+Il file `data_quality.sql` contiene:
+
+- verifiche strutturali sulle tabelle dei fatti
+- analisi di completezza (NULL rate)
+- controlli di coerenza temporale
+- analisi preliminare delle distribuzioni
+- loss report strutturato come funnel sequenziale per la KPI logistica
+
+Il funnel misura in modo trasparente l’impatto delle regole di esclusione sugli ordini utilizzati nelle analisi di delivery.
+
+---
+
+## Semantic Layer – Schema `analytics`
+
+È stato creato uno schema dedicato `analytics` per:
+
+- separare il layer analitico dalle tabelle raw
+- migliorare leggibilità e manutenibilità
+- facilitare eventuali assegnazioni di permessi
+
+All’interno dello schema sono state definite:
+
+### 1. View curate (row-level)
+
+Le view curate non eliminano dati, ma:
+
+- arricchiscono le tabelle con metriche derivate
+- introducono flag di qualità e validità
+- rendono esplicite le assunzioni utilizzate nelle analisi
+
+#### `analytics.v_orders_curated`
+Include:
+- metriche logistiche (delivery_time, delivery_delay, handling_time)
+- flag di completezza e coerenza temporale
+- flag aggregato `is_valid_for_delivery_kpi`
+
+#### `analytics.v_order_items_curated`
+Include:
+- calcolo di `item_revenue`
+- flag di qualità numerica
+- flag aggregato `is_valid_revenue_item`
+
+#### `analytics.v_reviews_curated`
+Include:
+- flag di validità del punteggio
+- identificazione di ordini con recensioni multiple
+
+---
+
+### 2. View ottimizzate per KPI
+
+Le view KPI-ready applicano regole di selezione specifiche per ciascuna analisi.
+
+#### `analytics.v_orders_delivery_kpi`
+- filtra gli ordini validi per KPI logistica
+- applica rimozione outlier (p10–p90 su delivery_time)
+- restituisce dataset pronto per analisi di ritardo e recensioni
+
+#### `analytics.v_reviews_kpi`
+- restituisce una sola riga per ordine
+- seleziona la recensione più recente (latest review)
+- evita duplicazioni nei join con le tabelle ordini
+
+---
+
+## Principi adottati
+
+- Le tabelle originali non vengono modificate.
+- I flag classificano i dati senza eliminarli.
+- Le esclusioni definitive avvengono solo nelle view KPI-specific.
+- Le soglie outlier sono applicate in modo coerente con il funnel documentato nella fase di data quality.
+
