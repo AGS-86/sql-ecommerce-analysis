@@ -102,7 +102,7 @@ In questa fase **non vengono applicate esclusioni definitive**: le regole di qua
 
 L’analisi preliminare ha evidenziato alcuni aspetti rilevanti:
 
-- Tra i diversi stati dell’ordine, gli ordini con stato `delivered rappresentano oltre il 97% delle osservazioni, giustificando la scelta di focalizzare l’analisi su tale sottoinsieme.
+- Tra i diversi stati dell’ordine, gli ordini con stato `delivered` rappresentano oltre il 97% delle osservazioni, giustificando la scelta di focalizzare l’analisi su tale sottoinsieme.
 - Una quota trascurabile di ordini con stato `delivered` presenta `order_delivered_customer_date` NULL.
 - Sono presenti diversi casi in cui la data di consegna risulta precedente alla data di approvazione.
 - Le distribuzioni di `delivery_time` mostrano code lunghe, con valori estremamente elevati rispetto alla mediana.
@@ -123,7 +123,7 @@ L’obiettivo è separare in modo chiaro:
 - layer semantico (view curate)
 - view ottimizzate per i KPI
 
----
+
 
 ## Struttura logica
 
@@ -180,7 +180,6 @@ Include:
 - flag di validità del punteggio
 - identificazione di ordini con recensioni multiple
 
----
 
 ### 2. View ottimizzate per KPI
 
@@ -196,7 +195,6 @@ Le view KPI-ready applicano regole di selezione specifiche per ciascuna analisi.
 - seleziona la recensione più recente (latest review)
 - evita duplicazioni nei join con le tabelle ordini
 
----
 
 ## Principi adottati
 
@@ -204,4 +202,26 @@ Le view KPI-ready applicano regole di selezione specifiche per ciascuna analisi.
 - I flag classificano i dati senza eliminarli.
 - Le esclusioni definitive avvengono solo nelle view KPI-specific.
 - Le soglie outlier sono applicate in modo coerente con il funnel documentato nella fase di data quality.
+
+---
+
+# KPI Analysis & Reporting Structure
+
+Le analisi KPI sono organizzate in modo modulare all’interno della cartella `kpi/`, che contiene le query SQL orientate alle specifiche domande di business.
+
+Ogni nuova analisi segue il seguente flusso:
+
+1) Definizione della business question
+
+2) Identificazione delle metriche rilevanti
+
+3) Applicazione delle regole di validità definite nel layer semantico
+
+4) Calcolo delle metriche tramite query SQL documentate
+
+5) Interpretazione dei risultati tramite dashboard Power BI
+
+La documentazione dettagliata delle singole analisi è contenuta nel file:
+
+**→ sql/analysis/report_olist.md**
 

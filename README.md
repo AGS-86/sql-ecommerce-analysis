@@ -15,12 +15,19 @@ Il database è disponibile su Kaggle
 ```text
 sql-ecommerce-analysis/
 ├── sql/
-│   ├── schema.sql			    # database schema
-│	├── ERD.md				    # entity relationship diagram
+│   ├── schema.sql			                    # database schema
+│	├── ERD.md				                    # entity relationship diagram
 │	└── analysis/
-│       ├── README.md           # descrizione delle analisi e delle assunzioni
-│       ├── data_quality.sql    
-│       └── views.sql           #creazione di view curate con flag di controllo e view ready per kpi
+│       ├── img/                                # screenshot usati nei report
+│       │   ├── trend_overview_month.png
+│       │   ├── trend_overview_quarter.png
+│       │   └── ...
+│       ├── kpi/
+│       │   └── trend_analysis.sql
+│       ├── report_trend_overview.md
+│       ├── README.md                           # descrizione delle analisi e delle assunzioni
+│       ├── data_quality.sql                    # data quality exploration + funnel loss report
+│       └── views.sql                           #view curate con flag di controllo + view kpi ready
 │
 ├── .gitignore
 ├── LICENSE
@@ -65,4 +72,28 @@ E' stato creato uno schema dedicato `analytics` nel database per facilitare l'as
 Sono state create le view curate arrichite dei flag di controllo come evidenziati nel funnel di data_quality.
 
 Sono state create due view ottimizzate per i kpi realativamente alle tabelle di `orders` e `reviews`
+
+### KPI Layer & Trend Analysis
+
+E' stata creata la `cartella sql/analysis/kpi/` contenente le query SQL utilizzate per il calcolo delle principali metriche di business (Revenue, Orders, AOV, Growth).
+
+Questa separazione consente di distinguere tra:
+
+* layer strutturale (schema e view curate)
+
+* controlli di qualità (data_quality)
+
+* query analitiche finali orientate al business
+
+È stato inoltre creato un report dedicato (sql/analysis/report_olist.md) che documenta progressivamente le analisi sviluppate, includendo:
+
+* business question
+
+* metriche utilizzate
+
+* assunzioni applicate
+
+* interpretazione dei risultati
+
+Le visualizzazioni Power BI non sono incluse nel repository per ragioni di dimensione e portabilità del file; nel report vengono invece forniti screenshot esplicativi delle dashboard, così da garantire chiarezza espositiva e riproducibilità dell’analisi.
 
